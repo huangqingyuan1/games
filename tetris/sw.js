@@ -1,7 +1,7 @@
 /* 由 gen_sw2.py 生成：wasm 以 brotli 分片存放，SW 取片后流式解压 */
 const RAW_BYTES = 38034280;
 const CHUNKS = 9;
-const PCK_BYTES = 1243432;
+const PCK_BYTES = 131176;
 const MU = '/engine/4.5.1/index.wasm';
 const CDN = 'https://cdn.jsdelivr.net/gh/huangqingyuan1/games@main/';
 const Q = '?v=20261124a';
