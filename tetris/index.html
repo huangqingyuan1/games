@@ -40,20 +40,24 @@
     (async function () {
       // 引擎 wasm 在 GitHub 上被切成 37 片，由本目录的 sw.js 拼回一条流，
       // 所以必须等 Service Worker 接管本页之后再启动引擎。
-      if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
+      // 无论当前是否已被旧版 SW 接管，都要重新注册一次：
+      // 版本号变了才会拉新 sw.js、清掉旧缓存、再自动刷新一次。
+      if ('serviceWorker' in navigator) {
         try {
           await navigator.serviceWorker.register('sw.js?v=20261130b');
-          await navigator.serviceWorker.ready;
           navigator.serviceWorker.addEventListener('controllerchange', () => {
             if (!sessionStorage.getItem('sw-ctl')) {
               sessionStorage.setItem('sw-ctl', '1');
               location.reload();
             }
           });
-          if (!sessionStorage.getItem('sw-reloaded')) {
-            sessionStorage.setItem('sw-reloaded', '1');
-            location.reload();
-            return;
+          if (!navigator.serviceWorker.controller) {
+            await navigator.serviceWorker.ready;
+            if (!sessionStorage.getItem('sw-reloaded')) {
+              sessionStorage.setItem('sw-reloaded', '1');
+              location.reload();
+              return;
+            }
           }
         } catch (err) {
           console.warn('service worker 注册失败：', err);
