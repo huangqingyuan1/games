@@ -42,8 +42,14 @@
       // 所以必须等 Service Worker 接管本页之后再启动引擎。
       if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
         try {
-          await navigator.serviceWorker.register('sw.js');
+          await navigator.serviceWorker.register('sw.js?v=20261130b');
           await navigator.serviceWorker.ready;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!sessionStorage.getItem('sw-ctl')) {
+              sessionStorage.setItem('sw-ctl', '1');
+              location.reload();
+            }
+          });
           if (!sessionStorage.getItem('sw-reloaded')) {
             sessionStorage.setItem('sw-reloaded', '1');
             location.reload();
@@ -56,7 +62,7 @@
 
       const exeUrl = new URL('../engine/4.5.1/index', location.href).href;
       const wasmUrl = new URL('../engine/4.5.1/index.wasm', location.href).href;
-      const pckUrl = new URL('game.pck', location.href).href;
+      const pckUrl = new URL('game.pck?v=20261130b', location.href).href;
 
       const GODOT_CONFIG = {
         "args": [],
