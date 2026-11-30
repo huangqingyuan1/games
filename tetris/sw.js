@@ -4,12 +4,17 @@ const CHUNKS = 9;
 const PCK_BYTES = 184456;
 const MU = '/engine/4.5.1/index.wasm';
 const CDN = 'https://cdn.jsdelivr.net/gh/huangqingyuan1/games@main/';
-const Q = '?v=20261124a';
+const V = '20261130b';
+const Q = '?v=' + V;
 const GH = new URL('../../', self.location.href).href;
-const CACHE_NAME = 'godot-br-v1';
+const CACHE_NAME = 'godot-br-' + V;
 
 self.addEventListener('install', (e) => e.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(k => k.startsWith('godot-br-') && k !== CACHE_NAME).map(k => caches.delete(k)));
+  await self.clients.claim();
+})()));
 
 async function cached(name, put) {
   const key = new URL(name, GH).href;
